@@ -1,0 +1,84 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:AvaloniaApp.ViewModels"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+        x:Class="AvaloniaApp.Views.LoginWindow"
+        x:DataType="vm:LoginViewModel"
+        Title="Connexion"
+        Icon="/Assets/montaza.png"
+        Width="800" Height="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BackgroundColor}">
+
+    <Design.DataContext>
+        <vm:LoginViewModel/>
+    </Design.DataContext>
+
+    <Grid>
+        <!-- Centered Card -->
+        <Border Classes="Card" 
+                Width="400" 
+                VerticalAlignment="Center" 
+                HorizontalAlignment="Center">
+            
+            <StackPanel Spacing="20">
+                <!-- Logo / Title -->
+                <StackPanel Spacing="10" HorizontalAlignment="Center" Margin="0,0,0,10">
+                    <Image Source="/Assets/atlantis-montaza.png" Height="50" HorizontalAlignment="Center"/>
+                    
+                    <TextBlock Text="Connexion" 
+                               FontSize="24" 
+                               FontWeight="Bold" 
+                               Foreground="{DynamicResource TextColor}"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Email Input -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Email" FontWeight="Medium" Foreground="{DynamicResource TextColor}"/>
+                    <TextBox Text="{Binding Email}" 
+                             Watermark="exemple@email.com" 
+                             CornerRadius="4">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding LoginCommand}"/>
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                </StackPanel>
+
+                <!-- Password Input -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Mot de passe" FontWeight="Medium" Foreground="{DynamicResource TextColor}"/>
+                    <TextBox Text="{Binding Password}" 
+                             Watermark="Votre mot de passe" 
+                             PasswordChar="•"
+                             CornerRadius="4">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding LoginCommand}"/>
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                </StackPanel>
+
+                <!-- Error Message -->
+                <TextBlock Text="{Binding ErrorMessage}" 
+                           Foreground="{DynamicResource DangerColor}" 
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+                <!-- Remember Me -->
+                <CheckBox IsChecked="{Binding IsRememberMeChecked}" 
+                          Content="Rester connecté"
+                          Foreground="{DynamicResource TextColor}"/>
+
+                <!-- Login Button -->
+                <Button Command="{Binding LoginCommand}" 
+                        Classes="Primary"
+                        Content="Se connecter" 
+                        HorizontalAlignment="Stretch" 
+                        Margin="0,10,0,0"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

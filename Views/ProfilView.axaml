@@ -1,0 +1,141 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:AvaloniaApp.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+             x:Class="AvaloniaApp.Views.ProfilView"
+             x:DataType="vm:ProfilViewModel">
+
+    <ScrollViewer>
+        <StackPanel Spacing="30" MaxWidth="800">
+            <!-- Header -->
+            <TextBlock Text="Mon Profil" 
+                       FontSize="24" 
+                       FontWeight="SemiBold" 
+                       Foreground="{DynamicResource TextColor}"/>
+
+            <!-- Messages -->
+            <StackPanel Spacing="10">
+                <TextBlock Text="{Binding ErrorMessage}" 
+                           Foreground="{DynamicResource DangerColor}" 
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                <TextBlock Text="{Binding SuccessMessage}" 
+                           Foreground="{DynamicResource SuccessColor}" 
+                           IsVisible="{Binding SuccessMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </StackPanel>
+
+            <!-- Informations personnelles -->
+            <Border Classes="Card" Padding="30">
+                <StackPanel Spacing="20">
+                    <TextBlock Text="Informations personnelles" 
+                               FontSize="18" 
+                               FontWeight="SemiBold" 
+                               Foreground="{DynamicResource TextColor}"/>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="20" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="15">
+                        <!-- Nom -->
+                        <StackPanel Grid.Column="0" Grid.Row="0" Spacing="6">
+                            <TextBlock Text="Nom" FontWeight="Medium" Foreground="{DynamicResource TextColor}"/>
+                            <TextBox Text="{Binding Nom}" Watermark="Nom"/>
+                        </StackPanel>
+
+                        <!-- Prénom -->
+                        <StackPanel Grid.Column="1" Grid.Row="0" Spacing="6">
+                            <TextBlock Text="Prénom" FontWeight="Medium" Foreground="{DynamicResource TextColor}"/>
+                            <TextBox Text="{Binding Prenom}" Watermark="Prénom"/>
+                        </StackPanel>
+
+                        <!-- Email -->
+                        <StackPanel Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2" Spacing="6">
+                            <TextBlock Text="Email" FontWeight="Medium" Foreground="{DynamicResource TextColor}"/>
+                            <TextBox Text="{Binding Email}" IsReadOnly="True" Background="{DynamicResource SurfaceColor}"/>
+                        </StackPanel>
+
+                        <!-- Rôle -->
+                        <StackPanel Grid.Column="0" Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
+                            <TextBlock Text="Rôle" FontWeight="Medium" Foreground="{DynamicResource TextColor}"/>
+                            <TextBox Text="{Binding RoleName}" IsReadOnly="True" Background="{DynamicResource SurfaceColor}"/>
+                        </StackPanel>
+
+                        <!-- Bouton Sauvegarder -->
+                        <Button Grid.Column="0" Grid.Row="3" Grid.ColumnSpan="2"
+                                Content="Enregistrer les modifications" 
+                                Command="{Binding SaveChangesCommand}"
+                                Classes="Primary"
+                                HorizontalAlignment="Left"
+                                Padding="20,10"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Changement de mot de passe -->
+            <Border Classes="Card" Padding="30">
+                <StackPanel Spacing="20">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Sécurité" 
+                                   FontSize="18" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{DynamicResource TextColor}"/>
+                        
+                        <Button Grid.Column="1" 
+                                Content="{Binding IsEditingPassword, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                Command="{Binding TogglePasswordEditCommand}"
+                                Classes="Dark">
+                            <Button.Content>
+                                <TextBlock Text="{Binding IsEditingPassword}">
+                                    <TextBlock.Styles>
+                                        <Style Selector="TextBlock">
+                                            <Setter Property="Text" Value="Modifier le mot de passe"/>
+                                        </Style>
+                                        <Style Selector="TextBlock[Text=True]">
+                                            <Setter Property="Text" Value="Annuler"/>
+                                        </Style>
+                                    </TextBlock.Styles>
+                                </TextBlock>
+                            </Button.Content>
+                        </Button>
+                    </Grid>
+
+                    <StackPanel Spacing="15" IsVisible="{Binding IsEditingPassword}">
+                        <!-- Mot de passe actuel -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Mot de passe actuel" FontWeight="Medium" Foreground="{DynamicResource TextColor}"/>
+                            <TextBox Text="{Binding CurrentPassword}" 
+                                     PasswordChar="•"
+                                     Watermark="Mot de passe actuel"/>
+                        </StackPanel>
+
+                        <!-- Nouveau mot de passe -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Nouveau mot de passe" FontWeight="Medium" Foreground="{DynamicResource TextColor}"/>
+                            <TextBox Text="{Binding NewPassword}" 
+                                     PasswordChar="•"
+                                     Watermark="Nouveau mot de passe"/>
+                        </StackPanel>
+
+                        <!-- Confirmer le mot de passe -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Confirmer le mot de passe" FontWeight="Medium" Foreground="{DynamicResource TextColor}"/>
+                            <TextBox Text="{Binding ConfirmPassword}" 
+                                     PasswordChar="•"
+                                     Watermark="Confirmer le mot de passe"/>
+                        </StackPanel>
+
+                        <!-- Bouton Changer -->
+                        <Button Content="Changer le mot de passe" 
+                                Command="{Binding ChangePasswordCommand}"
+                                Classes="Primary"
+                                HorizontalAlignment="Left"
+                                Padding="20,10"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Cliquez sur 'True' pour changer votre mot de passe." 
+                               FontSize="12" 
+                               Foreground="{DynamicResource TextSecondaryColor}"
+                               IsVisible="{Binding !IsEditingPassword}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,259 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:AvaloniaApp.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+             x:Class="AvaloniaApp.Views.PersonnelView"
+             x:DataType="vm:PersonnelViewModel">
+
+    <ScrollViewer>
+        <StackPanel Spacing="30">
+            <!-- Header -->
+            <TextBlock Text="Gestion du Personnel"
+                       FontSize="24"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextColor}"/>
+
+            <!-- Menu de sélection -->
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Content="📅 Calendrier"
+                        Command="{Binding SelectCalendrierCommand}"
+                        Classes="Primary"
+                        Padding="20,12">
+                    <Button.Styles>
+                        <Style Selector="Button.Primary[Tag=True]">
+                            <Setter Property="Background" Value="{DynamicResource PrimaryColor}"/>
+                        </Style>
+                        <Style Selector="Button.Primary[Tag=False]">
+                            <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                        </Style>
+                    </Button.Styles>
+                    <Button.Tag>
+                        <Binding Path="IsCalendrierSelected"/>
+                    </Button.Tag>
+                </Button>
+
+                <Button Content="👥 Liste du Personnel"
+                        Command="{Binding SelectListeCommand}"
+                        Classes="Primary"
+                        Padding="20,12">
+                    <Button.Styles>
+                        <Style Selector="Button.Primary[Tag=True]">
+                            <Setter Property="Background" Value="{DynamicResource PrimaryColor}"/>
+                        </Style>
+                        <Style Selector="Button.Primary[Tag=False]">
+                            <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                        </Style>
+                    </Button.Styles>
+                    <Button.Tag>
+                        <Binding Path="IsListeSelected"/>
+                    </Button.Tag>
+                </Button>
+
+                <Button Content="🏖️ Congés &amp; Absences"
+                        Command="{Binding SelectCongesCommand}"
+                        Classes="Primary"
+                        Padding="20,12">
+                    <Button.Styles>
+                        <Style Selector="Button.Primary[Tag=True]">
+                            <Setter Property="Background" Value="{DynamicResource PrimaryColor}"/>
+                        </Style>
+                        <Style Selector="Button.Primary[Tag=False]">
+                            <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                        </Style>
+                    </Button.Styles>
+                    <Button.Tag>
+                        <Binding Path="IsCongesSelected"/>
+                    </Button.Tag>
+                </Button>
+            </StackPanel>
+
+            <!-- Error Message -->
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="{DynamicResource DangerColor}"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+            <!-- Vue Calendrier -->
+            <StackPanel Spacing="20" IsVisible="{Binding IsCalendrierSelected}">
+                <!-- Navigation du calendrier -->
+                <Border Classes="Card" Padding="20">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto,*">
+                        <TextBlock Text="{Binding SelectedDate, StringFormat='MMMM yyyy'}"
+                                   FontSize="20"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   Grid.Column="0"/>
+
+                        <Button Content="◀" Command="{Binding PreviousMonthCommand}" Grid.Column="1" Margin="10,0"/>
+                        <Button Content="Aujourd'hui" Command="{Binding TodayCommand}" Grid.Column="2" Margin="10,0"/>
+                        <Button Content="▶" Command="{Binding NextMonthCommand}" Grid.Column="3" Margin="10,0"/>
+                    </Grid>
+                </Border>
+
+                <!-- Calendrier -->
+                <Border Classes="Card" Padding="25">
+                    <Grid ColumnDefinitions="*,*,*,*,*,*,*" RowDefinitions="Auto,*,*,*,*,*,*" ShowGridLines="True">
+                        <!-- En-têtes des jours -->
+                        <TextBlock Text="Lun" FontWeight="SemiBold" HorizontalAlignment="Center" Grid.Row="0" Grid.Column="0"/>
+                        <TextBlock Text="Mar" FontWeight="SemiBold" HorizontalAlignment="Center" Grid.Row="0" Grid.Column="1"/>
+                        <TextBlock Text="Mer" FontWeight="SemiBold" HorizontalAlignment="Center" Grid.Row="0" Grid.Column="2"/>
+                        <TextBlock Text="Jeu" FontWeight="SemiBold" HorizontalAlignment="Center" Grid.Row="0" Grid.Column="3"/>
+                        <TextBlock Text="Ven" FontWeight="SemiBold" HorizontalAlignment="Center" Grid.Row="0" Grid.Column="4"/>
+                        <TextBlock Text="Sam" FontWeight="SemiBold" HorizontalAlignment="Center" Grid.Row="0" Grid.Column="5"/>
+                        <TextBlock Text="Dim" FontWeight="SemiBold" HorizontalAlignment="Center" Grid.Row="0" Grid.Column="6"/>
+
+                        <!-- TODO: Générer les cellules du calendrier avec les tâches et congés -->
+                        <TextBlock Text="Calendrier à implémenter" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="7"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"/>
+                    </Grid>
+                </Border>
+
+                <!-- Tâches du jour sélectionné -->
+                <Border Classes="Card" Padding="25">
+                    <StackPanel Spacing="20">
+                        <TextBlock Text="Tâches du mois" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                        <DataGrid ItemsSource="{Binding TachesCalendrier}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  GridLinesVisibility="Horizontal" BorderThickness="0" Background="Transparent" HeadersVisibility="Column">
+                            <DataGrid.Styles>
+                                <Style Selector="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Padding" Value="16,12"/>
+                                </Style>
+                                <Style Selector="DataGridCell">
+                                    <Setter Property="Padding" Value="16,12"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                                </Style>
+                            </DataGrid.Styles>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Personnel" Binding="{Binding AffairePersonnel.Personnel.Nom}" Width="150"/>
+                                <DataGridTextColumn Header="Prénom" Binding="{Binding AffairePersonnel.Personnel.Prenom}" Width="150"/>
+                                <DataGridTextColumn Header="Tâche" Binding="{Binding Titre}" Width="*"/>
+                                <DataGridTextColumn Header="Affaire" Binding="{Binding AffairePersonnel.Affaire.Code}" Width="120"/>
+                                <DataGridTextColumn Header="Début" Width="120">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="{}{0:dd/MM/yyyy}">
+                                            <Binding Path="DateDebut"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="Fin" Width="120">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="{}{0:dd/MM/yyyy}">
+                                            <Binding Path="DateFin"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="Statut" Binding="{Binding Statut}" Width="100"/>
+                                <DataGridTextColumn Header="Priorité" Binding="{Binding Priorite}" Width="100"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Vue Liste du Personnel -->
+            <StackPanel Spacing="20" IsVisible="{Binding IsListeSelected}">
+                <Border Classes="Card" Padding="25">
+                    <StackPanel Spacing="20">
+                        <TextBlock Text="Liste du Personnel" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                        <DataGrid ItemsSource="{Binding Personnels}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  GridLinesVisibility="Horizontal" BorderThickness="0" Background="Transparent" HeadersVisibility="Column">
+                            <DataGrid.Styles>
+                                <Style Selector="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Padding" Value="16,12"/>
+                                </Style>
+                                <Style Selector="DataGridCell">
+                                    <Setter Property="Padding" Value="16,12"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                                </Style>
+                            </DataGrid.Styles>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Matricule" Binding="{Binding Matricule}" Width="120"/>
+                                <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="150"/>
+                                <DataGridTextColumn Header="Prénom" Binding="{Binding Prenom}" Width="150"/>
+                                <DataGridTextColumn Header="Poste" Binding="{Binding Poste}" Width="150"/>
+                                <DataGridTextColumn Header="Département" Binding="{Binding Departement}" Width="150"/>
+                                <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="200"/>
+                                <DataGridTextColumn Header="Téléphone" Binding="{Binding Telephone}" Width="120"/>
+                                <DataGridTextColumn Header="Statut" Binding="{Binding Statut}" Width="100"/>
+                                <DataGridTextColumn Header="Date Embauche" Width="150">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="{}{0:dd/MM/yyyy}">
+                                            <Binding Path="DateEmbauche"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Vue Congés &amp; Absences -->
+            <StackPanel Spacing="20" IsVisible="{Binding IsCongesSelected}">
+                <!-- Actions -->
+                <Border Classes="Card" Padding="20">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Content="➕ Ajouter Congé" Command="{Binding AddCongeCommand}" Classes="Success" Padding="15,10"/>
+                        <Button Content="⚠️ Ajouter Absence" Command="{Binding AddAbsenceCommand}" Classes="Warning" Padding="15,10"/>
+                        <Button Content="⏰ Ajouter Retard" Command="{Binding AddRetardCommand}" Classes="Danger" Padding="15,10"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Liste des congés -->
+                <Border Classes="Card" Padding="25">
+                    <StackPanel Spacing="20">
+                        <TextBlock Text="Congés &amp; Absences du mois" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                        <DataGrid ItemsSource="{Binding CongesCalendrier}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  GridLinesVisibility="Horizontal" BorderThickness="0" Background="Transparent" HeadersVisibility="Column">
+                            <DataGrid.Styles>
+                                <Style Selector="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Padding" Value="16,12"/>
+                                </Style>
+                                <Style Selector="DataGridCell">
+                                    <Setter Property="Padding" Value="16,12"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                                </Style>
+                            </DataGrid.Styles>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Personnel" Binding="{Binding Personnel.Nom}" Width="150"/>
+                                <DataGridTextColumn Header="Prénom" Binding="{Binding Personnel.Prenom}" Width="150"/>
+                                <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="120"/>
+                                <DataGridTextColumn Header="Motif" Binding="{Binding Motif}" Width="*"/>
+                                <DataGridTextColumn Header="Début" Width="120">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="{}{0:dd/MM/yyyy}">
+                                            <Binding Path="DateDebut"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="Fin" Width="120">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="{}{0:dd/MM/yyyy}">
+                                            <Binding Path="DateFin"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="Statut" Binding="{Binding Statut}" Width="100"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

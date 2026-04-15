@@ -1,0 +1,205 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:AvaloniaApp.ViewModels"
+             xmlns:models="using:AvaloniaApp.Models"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="AvaloniaApp.Views.UsersView"
+             x:DataType="vm:UsersViewModel">
+  
+  <Grid>
+      <!-- Main Content -->
+      <Grid RowDefinitions="Auto,Auto,*" Margin="0">
+        <!-- Header Section -->
+        <StackPanel Grid.Row="0" Spacing="15" Margin="0,0,0,20">
+            <TextBlock Text="Gestion des Utilisateurs" 
+                       FontSize="24" 
+                       FontWeight="SemiBold" 
+                       Foreground="{DynamicResource TextColor}"/>
+
+            <WrapPanel Orientation="Horizontal">
+                <TextBox Text="{Binding SearchText}"
+                         Watermark="Rechercher un utilisateur..."
+                         Width="300"
+                         Margin="0,0,15,10"/>
+                
+                <Button Content="+ Ajouter" 
+                        Command="{Binding OpenAddUserCommand}" 
+                        Classes="Primary"
+                        Margin="0,0,10,10"/>
+
+                <Button Content="Enregistrer" 
+                        Command="{Binding SaveAllCommand}" 
+                        Classes="Primary"
+                        Margin="0,0,0,10"/>
+            </WrapPanel>
+        </StackPanel>
+        
+        <!-- Messages -->
+        <StackPanel Grid.Row="1">
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerColor}" 
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                       Margin="0,0,0,10"/>
+            <TextBlock Text="{Binding SuccessMessage}" Foreground="{DynamicResource SuccessColor}" 
+                       IsVisible="{Binding SuccessMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                       Margin="0,0,0,10"/>
+        </StackPanel>
+
+        <!-- Content Card -->
+        <Border Grid.Row="2" Classes="Card" Padding="0">
+            <DataGrid ItemsSource="{Binding Users}" 
+                      AutoGenerateColumns="False" 
+                      IsReadOnly="False"
+                      GridLinesVisibility="Horizontal"
+                      BorderThickness="0"
+                      Background="Transparent"
+                      HeadersVisibility="Column">
+                
+              <DataGrid.Styles>
+                  <Style Selector="DataGridColumnHeader">
+                      <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+                      <Setter Property="FontWeight" Value="SemiBold"/>
+                      <Setter Property="Padding" Value="16,12"/>
+                      <Setter Property="SeparatorBrush" Value="Transparent"/>
+                  </Style>
+                  <Style Selector="DataGridCell">
+                      <Setter Property="Padding" Value="16,12"/>
+                      <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                  </Style>
+                  <!-- Remove default pink selection -->
+                  <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+                      <Setter Property="Fill" Value="#475569"/> <!-- Slate 600 -->
+                  </Style>
+                  <Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
+                      <Setter Property="Fill" Value="#334155"/> <!-- Slate 700 -->
+                  </Style>
+              </DataGrid.Styles>
+
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Nom" Binding="{Binding LastName}" Width="*"/>
+                <DataGridTextColumn Header="Prénom" Binding="{Binding FirstName}" Width="*"/>
+                <DataGridTextColumn Header="Téléphone" Binding="{Binding Phone}" Width="Auto"/>
+                <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="2*"/>
+                
+                <DataGridTemplateColumn Header="Rôle" Width="200">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="models:User">
+                      <ComboBox ItemsSource="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).Roles}"
+                                DisplayMemberBinding="{Binding Name}"
+                                SelectedValue="{Binding RoleId}"
+                                SelectedValueBinding="{Binding Id}"
+                                HorizontalAlignment="Stretch"
+                                Foreground="{DynamicResource TextColor}"/>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+              </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+      </Grid>
+
+      <!-- Add User Overlay -->
+      <Grid Background="#80000000" 
+            IsVisible="{Binding IsAddingUser}"
+            Tapped="OnOverlayTapped">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <Border Name="CardBorder"
+                      Classes="Card" 
+                      Width="500" 
+                      VerticalAlignment="Center" 
+                      HorizontalAlignment="Center"
+                      Padding="30"
+                      Margin="20">
+                  <StackPanel Spacing="20">
+                  <TextBlock Text="Nouvel Utilisateur" 
+                             FontSize="20" 
+                             FontWeight="Bold" 
+                             Foreground="{DynamicResource TextColor}"/>
+
+                  <!-- Error Message in Modal -->
+                  <TextBlock Text="{Binding ErrorMessage}" 
+                             Foreground="Red" 
+                             FontWeight="SemiBold"
+                             TextWrapping="Wrap"
+                             IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                             Margin="0,0,0,0"/>
+
+                  <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,*" Margin="0,10">
+                      <!-- Nom -->
+                      <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,10,15">
+                          <TextBlock Text="Nom" FontWeight="Medium" Margin="0,0,0,5"/>
+                          <TextBox Text="{Binding NewUser.LastName}" Watermark="Nom"/>
+                      </StackPanel>
+
+                      <!-- Prénom -->
+                      <StackPanel Grid.Row="0" Grid.Column="1" Margin="10,0,0,15">
+                          <TextBlock Text="Prénom" FontWeight="Medium" Margin="0,0,0,5"/>
+                          <TextBox Text="{Binding NewUser.FirstName}" Watermark="Prénom"/>
+                      </StackPanel>
+
+                      <!-- Email -->
+                      <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,0,15">
+                          <TextBlock Text="Email" FontWeight="Medium" Margin="0,0,0,5"/>
+                          <TextBox Text="{Binding NewUser.Email}" Watermark="email@exemple.com"/>
+                      </StackPanel>
+
+                      <!-- Téléphone -->
+                      <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,0,0,15">
+                          <TextBlock Text="Téléphone" FontWeight="Medium" Margin="0,0,0,5"/>
+                          <TextBox Text="{Binding PhoneInput}" 
+                                   Watermark="0612345678"
+                                   MaxLength="10"/>
+                          <TextBlock Text="{Binding PhoneError}" 
+                                     Foreground="Red" 
+                                     FontSize="11"
+                                     Margin="0,3,0,0"
+                                     IsVisible="{Binding PhoneError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                          <TextBlock Text="{Binding NewUser.Phone}" 
+                                     Foreground="{DynamicResource SuccessColor}" 
+                                     FontSize="11"
+                                     FontWeight="SemiBold"
+                                     Margin="0,3,0,0"
+                                     IsVisible="{Binding NewUser.Phone, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                      </StackPanel>
+
+                      <!-- Password -->
+                      <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,10,15">
+                          <TextBlock Text="Mot de passe" FontWeight="Medium" Margin="0,0,0,5"/>
+                          <TextBox Text="{Binding NewUser.Password}" Watermark="********" PasswordChar="*"/>
+                      </StackPanel>
+
+                      <!-- Confirm Password -->
+                      <StackPanel Grid.Row="3" Grid.Column="1" Margin="10,0,0,15">
+                          <TextBlock Text="Confirmer" FontWeight="Medium" Margin="0,0,0,5"/>
+                          <TextBox Text="{Binding ConfirmPassword}" Watermark="********" PasswordChar="*"/>
+                      </StackPanel>
+
+                      <!-- Rôle -->
+                      <StackPanel Grid.Row="4" Grid.ColumnSpan="2" Margin="0,0,0,15">
+                          <TextBlock Text="Poste / Rôle" FontWeight="Medium" Margin="0,0,0,5"/>
+                          <ComboBox ItemsSource="{Binding Roles}"
+                                    SelectedItem="{Binding NewUser.Role}"
+                                    DisplayMemberBinding="{Binding Name}"
+                                    HorizontalAlignment="Stretch"
+                                    PlaceholderText="Sélectionner un rôle"/>
+                      </StackPanel>
+                  </Grid>
+
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                      <Button Content="Annuler" 
+                              Command="{Binding CancelAddUserCommand}"
+                              Background="Transparent"
+                              Foreground="{DynamicResource TextSecondaryColor}"/>
+                      
+                      <Button Content="Créer l'utilisateur" 
+                              Command="{Binding ConfirmAddUserCommand}"
+                              Classes="Primary"/>
+                  </StackPanel>
+              </StackPanel>
+          </Border>
+          </ScrollViewer>
+      </Grid>
+  </Grid>
+</UserControl>

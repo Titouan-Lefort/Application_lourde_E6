@@ -1,0 +1,691 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:AvaloniaApp.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+             x:Class="AvaloniaApp.Views.StatistiquesView"
+             x:DataType="vm:StatistiquesViewModel">
+
+    <ScrollViewer>
+        <StackPanel Spacing="30">
+            <!-- Header -->
+            <TextBlock Text="Statistiques" 
+                       FontSize="24" 
+                       FontWeight="SemiBold" 
+                       Foreground="{DynamicResource TextColor}"/>
+
+            <!-- Menu de sélection -->
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Content="📊 Affaires" 
+                        Command="{Binding SelectAffairesCommand}"
+                        Classes="Primary"
+                        Padding="20,12">
+                    <Button.Styles>
+                        <Style Selector="Button.Primary[Tag=True]">
+                            <Setter Property="Background" Value="{DynamicResource PrimaryColor}"/>
+                        </Style>
+                        <Style Selector="Button.Primary[Tag=False]">
+                            <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                        </Style>
+                    </Button.Styles>
+                    <Button.Tag>
+                        <Binding Path="IsAffairesSelected"/>
+                    </Button.Tag>
+                </Button>
+
+                <Button Content="📦 Commandes" 
+                        Command="{Binding SelectCommandesCommand}"
+                        Classes="Primary"
+                        Padding="20,12">
+                    <Button.Styles>
+                        <Style Selector="Button.Primary[Tag=True]">
+                            <Setter Property="Background" Value="{DynamicResource PrimaryColor}"/>
+                        </Style>
+                        <Style Selector="Button.Primary[Tag=False]">
+                            <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                        </Style>
+                    </Button.Styles>
+                    <Button.Tag>
+                        <Binding Path="IsCommandesSelected"/>
+                    </Button.Tag>
+                </Button>
+
+                <Button Content="💬 Demandes de prix" 
+                        Command="{Binding SelectDdpsCommand}"
+                        Classes="Primary"
+                        Padding="20,12">
+                    <Button.Styles>
+                        <Style Selector="Button.Primary[Tag=True]">
+                            <Setter Property="Background" Value="{DynamicResource PrimaryColor}"/>
+                        </Style>
+                        <Style Selector="Button.Primary[Tag=False]">
+                            <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                        </Style>
+                    </Button.Styles>
+                    <Button.Tag>
+                        <Binding Path="IsDdpsSelected"/>
+                    </Button.Tag>
+                </Button>
+
+                <Button Content="🔧 Matériels" 
+                        Command="{Binding SelectMaterielsCommand}"
+                        Classes="Primary"
+                        Padding="20,12">
+                    <Button.Styles>
+                        <Style Selector="Button.Primary[Tag=True]">
+                            <Setter Property="Background" Value="{DynamicResource PrimaryColor}"/>
+                        </Style>
+                        <Style Selector="Button.Primary[Tag=False]">
+                            <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                        </Style>
+                    </Button.Styles>
+                    <Button.Tag>
+                        <Binding Path="IsMaterielsSelected"/>
+                    </Button.Tag>
+                </Button>
+            </StackPanel>
+
+            <!-- Error Message -->
+            <TextBlock Text="{Binding ErrorMessage}" 
+                       Foreground="{DynamicResource DangerColor}" 
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+            <!-- Contenu Affaires -->
+            <StackPanel Spacing="30" IsVisible="{Binding IsAffairesSelected}">
+
+            <!-- KPI Cards -->
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="20">
+                <!-- Total Affaires -->
+                <Border Grid.Column="0" Classes="Card" Padding="20">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Total Affaires" 
+                                   FontSize="14" 
+                                   Foreground="{DynamicResource TextSecondaryColor}"/>
+                        <TextBlock Text="{Binding TotalAffaires}" 
+                                   FontSize="32" 
+                                   FontWeight="Bold" 
+                                   Foreground="{DynamicResource PrimaryColor}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Montant Total -->
+                <Border Grid.Column="1" Classes="Card" Padding="20">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Montant Total HT" 
+                                   FontSize="14" 
+                                   Foreground="{DynamicResource TextSecondaryColor}"/>
+                        <TextBlock FontSize="32" 
+                                   FontWeight="Bold" 
+                                   Foreground="{DynamicResource SuccessColor}">
+                            <TextBlock.Text>
+                                <MultiBinding StringFormat="{}{0:N2} €">
+                                    <Binding Path="MontantTotalHT"/>
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Budget Total -->
+                <Border Grid.Column="2" Classes="Card" Padding="20">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Budget Total" 
+                                   FontSize="14" 
+                                   Foreground="{DynamicResource TextSecondaryColor}"/>
+                        <TextBlock FontSize="32" 
+                                   FontWeight="Bold" 
+                                   Foreground="{DynamicResource TextColor}">
+                            <TextBlock.Text>
+                                <MultiBinding StringFormat="{}{0:N2} €">
+                                    <Binding Path="BudgetTotal"/>
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Montant Moyen -->
+                <Border Grid.Column="3" Classes="Card" Padding="20">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Montant Moyen" 
+                                   FontSize="14" 
+                                   Foreground="{DynamicResource TextSecondaryColor}"/>
+                        <TextBlock FontSize="32" 
+                                   FontWeight="Bold" 
+                                   Foreground="#F59E0B">
+                            <TextBlock.Text>
+                                <MultiBinding StringFormat="{}{0:N2} €">
+                                    <Binding Path="MontantMoyen"/>
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Statuts -->
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="20">
+                <Border Grid.Column="0" Classes="Card" Padding="20">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Affaires En Attente" 
+                                   FontSize="14" 
+                                   Foreground="{DynamicResource TextSecondaryColor}"/>
+                        <TextBlock Text="{Binding AffairesEnAttente}" 
+                                   FontSize="32" 
+                                   FontWeight="Bold" 
+                                   Foreground="#F59E0B"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Classes="Card" Padding="20">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Affaires En Cours" 
+                                   FontSize="14" 
+                                   Foreground="{DynamicResource TextSecondaryColor}"/>
+                        <TextBlock Text="{Binding AffairesEnCours}" 
+                                   FontSize="32" 
+                                   FontWeight="Bold" 
+                                   Foreground="#3B82F6"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Classes="Card" Padding="20">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Affaires Terminées" 
+                                   FontSize="14" 
+                                   Foreground="{DynamicResource TextSecondaryColor}"/>
+                        <TextBlock Text="{Binding AffairesTerminees}" 
+                                   FontSize="32" 
+                                   FontWeight="Bold" 
+                                   Foreground="{DynamicResource SuccessColor}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="3" Classes="Card" Padding="20">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Affaires Dépassées" 
+                                   FontSize="14" 
+                                   Foreground="{DynamicResource TextSecondaryColor}"/>
+                        <TextBlock Text="{Binding AffairesDepasses}" 
+                                   FontSize="32" 
+                                   FontWeight="Bold" 
+                                   Foreground="{DynamicResource DangerColor}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Affaires par Mois -->
+            <Border Classes="Card" Padding="25">
+                <StackPanel Spacing="20">
+                    <TextBlock Text="Affaires par Mois (6 derniers mois)" 
+                               FontSize="18" 
+                               FontWeight="SemiBold" 
+                               Foreground="{DynamicResource TextColor}"/>
+
+                    <DataGrid ItemsSource="{Binding AffairesParMois}" 
+                              AutoGenerateColumns="False" 
+                              IsReadOnly="True"
+                              GridLinesVisibility="Horizontal"
+                              BorderThickness="0"
+                              Background="Transparent"
+                              HeadersVisibility="Column">
+                        
+                        <DataGrid.Styles>
+                            <Style Selector="DataGridColumnHeader">
+                                <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="Padding" Value="16,12"/>
+                            </Style>
+                            <Style Selector="DataGridCell">
+                                <Setter Property="Padding" Value="16,12"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                            </Style>
+                        </DataGrid.Styles>
+
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Mois" Binding="{Binding Mois}" Width="*"/>
+                            <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="120"/>
+                            <DataGridTextColumn Header="Montant HT" Width="150">
+                                <DataGridTextColumn.Binding>
+                                    <MultiBinding StringFormat="{}{0:N2} €">
+                                        <Binding Path="Montant"/>
+                                    </MultiBinding>
+                                </DataGridTextColumn.Binding>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Budget" Width="150">
+                                <DataGridTextColumn.Binding>
+                                    <MultiBinding StringFormat="{}{0:N2} €">
+                                        <Binding Path="Budget"/>
+                                    </MultiBinding>
+                                </DataGridTextColumn.Binding>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Dernières Affaires -->
+            <Border Classes="Card" Padding="25">
+                <StackPanel Spacing="20">
+                    <TextBlock Text="Dernières Affaires" 
+                               FontSize="18" 
+                               FontWeight="SemiBold" 
+                               Foreground="{DynamicResource TextColor}"/>
+
+                    <DataGrid ItemsSource="{Binding DernieresAffaires}" 
+                              AutoGenerateColumns="False" 
+                              IsReadOnly="True"
+                              GridLinesVisibility="Horizontal"
+                              BorderThickness="0"
+                              Background="Transparent"
+                              HeadersVisibility="Column">
+                        
+                        <DataGrid.Styles>
+                            <Style Selector="DataGridColumnHeader">
+                                <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="Padding" Value="16,12"/>
+                            </Style>
+                            <Style Selector="DataGridCell">
+                                <Setter Property="Padding" Value="16,12"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                            </Style>
+                        </DataGrid.Styles>
+
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="120"/>
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="*"/>
+                            <DataGridTextColumn Header="Montant HT" Width="150">
+                                <DataGridTextColumn.Binding>
+                                    <MultiBinding StringFormat="{}{0:N2} €">
+                                        <Binding Path="TotalHt"/>
+                                    </MultiBinding>
+                                </DataGridTextColumn.Binding>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Budget" Width="150">
+                                <DataGridTextColumn.Binding>
+                                    <MultiBinding StringFormat="{}{0:N2} €">
+                                        <Binding Path="Budget"/>
+                                    </MultiBinding>
+                                </DataGridTextColumn.Binding>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Date" Width="150">
+                                <DataGridTextColumn.Binding>
+                                    <MultiBinding StringFormat="{}{0:dd/MM/yyyy}">
+                                        <Binding Path="CreatedAt"/>
+                                    </MultiBinding>
+                                </DataGridTextColumn.Binding>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+            </StackPanel>
+
+            <!-- Contenu Commandes -->
+            <StackPanel Spacing="30" IsVisible="{Binding IsCommandesSelected}">
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="20">
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Total Commandes" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock Text="{Binding TotalCommandes}" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource PrimaryColor}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Montant Total HT" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock FontSize="32" FontWeight="Bold" Foreground="{DynamicResource SuccessColor}">
+                                <TextBlock.Text>
+                                    <MultiBinding StringFormat="{}{0:N2} €">
+                                        <Binding Path="MontantTotalCommandes"/>
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Total TTC" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock FontSize="32" FontWeight="Bold" Foreground="{DynamicResource TextColor}">
+                                <TextBlock.Text>
+                                    <MultiBinding StringFormat="{}{0:N2} €">
+                                        <Binding Path="TotalTtcCommandes"/>
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Montant Moyen HT" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock FontSize="32" FontWeight="Bold" Foreground="#F59E0B">
+                                <TextBlock.Text>
+                                    <MultiBinding StringFormat="{}{0:N2} €">
+                                        <Binding Path="MontantMoyenCommandes"/>
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="20">
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Commandes En Attente" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock Text="{Binding CommandesEnAttente}" FontSize="32" FontWeight="Bold" Foreground="#F59E0B"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Commandes En Cours" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock Text="{Binding CommandesEnCours}" FontSize="32" FontWeight="Bold" Foreground="#3B82F6"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Commandes Terminées" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock Text="{Binding CommandesTerminees}" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource SuccessColor}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Autres Commandes" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock Text="{Binding CommandesAutres}" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource DangerColor}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Classes="Card" Padding="25">
+                    <StackPanel Spacing="20">
+                        <TextBlock Text="Commandes par Mois (6 derniers mois)" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                        <DataGrid ItemsSource="{Binding CommandesParMois}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" BorderThickness="0" Background="Transparent" HeadersVisibility="Column">
+                            <DataGrid.Styles>
+                                <Style Selector="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Padding" Value="16,12"/>
+                                </Style>
+                                <Style Selector="DataGridCell">
+                                    <Setter Property="Padding" Value="16,12"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                                </Style>
+                            </DataGrid.Styles>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Mois" Binding="{Binding Mois}" Width="*"/>
+                                <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="120"/>
+                                <DataGridTextColumn Header="Montant HT" Width="150">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="{}{0:N2} €">
+                                            <Binding Path="Montant"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="Total TTC" Width="150">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="{}{0:N2} €">
+                                            <Binding Path="Budget"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="Card" Padding="25">
+                    <StackPanel Spacing="20">
+                        <TextBlock Text="Dernières Commandes" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                        <DataGrid ItemsSource="{Binding DernieresCommandes}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" BorderThickness="0" Background="Transparent" HeadersVisibility="Column">
+                            <DataGrid.Styles>
+                                <Style Selector="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Padding" Value="16,12"/>
+                                </Style>
+                                <Style Selector="DataGridCell">
+                                    <Setter Property="Padding" Value="16,12"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                                </Style>
+                            </DataGrid.Styles>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="120"/>
+                                <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="*"/>
+                                <DataGridTextColumn Header="Montant HT" Width="150">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="{}{0:N2} €">
+                                            <Binding Path="TotalHt"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="Total TTC" Width="150">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="{}{0:N2} €">
+                                            <Binding Path="TotalTtc"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="Date" Width="150">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="{}{0:dd/MM/yyyy}">
+                                            <Binding Path="CreatedAt"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Contenu Demandes de prix -->
+            <StackPanel Spacing="30" IsVisible="{Binding IsDdpsSelected}">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <TextBlock Text="💬" FontSize="28"/>
+                    <TextBlock Text="Demandes de prix" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                </StackPanel>
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="20">
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Total DDP" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock Text="{Binding TotalDdps}" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource PrimaryColor}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="En Attente" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock Text="{Binding DdpsEnAttente}" FontSize="32" FontWeight="Bold" Foreground="#F59E0B"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="En Cours" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock Text="{Binding DdpsEnCours}" FontSize="32" FontWeight="Bold" Foreground="#3B82F6"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Autres" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock Text="{Binding DdpsAutres}" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource DangerColor}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Classes="Card" Padding="25">
+                    <StackPanel Spacing="20">
+                        <TextBlock Text="Demandes de prix par Mois (6 derniers mois)" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                        <DataGrid ItemsSource="{Binding DdpsParMois}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" BorderThickness="0" Background="Transparent" HeadersVisibility="Column">
+                            <DataGrid.Styles>
+                                <Style Selector="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Padding" Value="16,12"/>
+                                </Style>
+                                <Style Selector="DataGridCell">
+                                    <Setter Property="Padding" Value="16,12"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                                </Style>
+                            </DataGrid.Styles>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Mois" Binding="{Binding Mois}" Width="*"/>
+                                <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="120"/>
+                                <DataGridTextColumn Header="Montant HT" Width="150">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="{}{0:N2} €">
+                                            <Binding Path="Montant"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="Budget" Width="150">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="{}{0:N2} €">
+                                            <Binding Path="Budget"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="Card" Padding="25">
+                    <StackPanel Spacing="20">
+                        <TextBlock Text="Dernières Demandes de prix" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                        <DataGrid ItemsSource="{Binding DernieresDdps}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" BorderThickness="0" Background="Transparent" HeadersVisibility="Column">
+                            <DataGrid.Styles>
+                                <Style Selector="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Padding" Value="16,12"/>
+                                </Style>
+                                <Style Selector="DataGridCell">
+                                    <Setter Property="Padding" Value="16,12"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                                </Style>
+                            </DataGrid.Styles>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="120"/>
+                                <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="*"/>
+                                <DataGridTextColumn Header="Statut" Binding="{Binding Statut.Nom}" Width="150"/>
+                                <DataGridTextColumn Header="Date" Width="150">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="{}{0:dd/MM/yyyy}">
+                                            <Binding Path="CreatedAt"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Contenu Matériels -->
+            <StackPanel Spacing="30" IsVisible="{Binding IsMaterielsSelected}">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <TextBlock Text="🛠️" FontSize="28"/>
+                    <TextBlock Text="Matériel" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                </StackPanel>
+
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="20">
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Total Matériels" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock Text="{Binding TotalMateriels}" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource PrimaryColor}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Actifs" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock Text="{Binding MaterielsActifs}" FontSize="32" FontWeight="Bold" Foreground="#3B82F6"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Inactifs" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock Text="{Binding MaterielsInactifs}" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource DangerColor}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="Card" Padding="20">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Dernières acquisitions" FontSize="14" Foreground="{DynamicResource TextSecondaryColor}"/>
+                            <TextBlock Text="{Binding DernieresMateriels.Count}" FontSize="32" FontWeight="Bold" Foreground="#F59E0B"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Classes="Card" Padding="25">
+                    <StackPanel Spacing="20">
+                        <TextBlock Text="Matériel ajouté par Mois (6 derniers mois)" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                        <DataGrid ItemsSource="{Binding MaterielsParMois}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" BorderThickness="0" Background="Transparent" HeadersVisibility="Column">
+                            <DataGrid.Styles>
+                                <Style Selector="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Padding" Value="16,12"/>
+                                </Style>
+                                <Style Selector="DataGridCell">
+                                    <Setter Property="Padding" Value="16,12"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                                </Style>
+                            </DataGrid.Styles>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Mois" Binding="{Binding Mois}" Width="*"/>
+                                <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="120"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="Card" Padding="25">
+                    <StackPanel Spacing="20">
+                        <TextBlock Text="Derniers Matériels" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                        <DataGrid ItemsSource="{Binding DernieresMateriels}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" BorderThickness="0" Background="Transparent" HeadersVisibility="Column">
+                            <DataGrid.Styles>
+                                <Style Selector="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Padding" Value="16,12"/>
+                                </Style>
+                                <Style Selector="DataGridCell">
+                                    <Setter Property="Padding" Value="16,12"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                                </Style>
+                            </DataGrid.Styles>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Référence" Binding="{Binding Reference}" Width="150"/>
+                                <DataGridTextColumn Header="Désignation" Binding="{Binding Designation}" Width="*"/>
+                                <DataGridTextColumn Header="Statut" Binding="{Binding Status}" Width="120"/>
+                                <DataGridTextColumn Header="Acquisition" Width="150">
+                                    <DataGridTextColumn.Binding>
+                                        <MultiBinding StringFormat="{}{0:dd/MM/yyyy}">
+                                            <Binding Path="AcquisitionDate"/>
+                                        </MultiBinding>
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
+

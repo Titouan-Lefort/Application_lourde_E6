@@ -1,0 +1,310 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:AvaloniaApp.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+             x:Class="AvaloniaApp.Views.RolesView"
+             x:DataType="vm:RolesViewModel">
+
+    <Grid>
+        <Grid RowDefinitions="Auto,Auto,*" Margin="0">
+            
+            <!-- Header -->
+            <StackPanel Grid.Row="0" Spacing="20" Margin="0,0,0,20">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Gestion des Rôles et Permissions" 
+                               FontSize="24" 
+                               FontWeight="SemiBold" 
+                               Foreground="{DynamicResource TextColor}"/>
+                    <ProgressBar Grid.Column="1" IsIndeterminate="True" IsVisible="{Binding IsLoading}" Width="100"/>
+                </Grid>
+
+                <StackPanel>
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerColor}" 
+                               IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                               Margin="0,0,0,10"/>
+                    <TextBlock Text="{Binding SuccessMessage}" Foreground="{DynamicResource SuccessColor}" 
+                               IsVisible="{Binding SuccessMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                               Margin="0,0,0,10"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Tabs -->
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="0" Margin="0,0,0,20">
+                <Button Content="Gérer les Rôles" 
+                        Command="{Binding SwitchToRolesCommand}"
+                        Classes="Nav"
+                        Background="Transparent"
+                        BorderThickness="0,0,0,2">
+                    <Button.Styles>
+                        <Style Selector="Button[Tag=True]">
+                            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryColor}"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                        </Style>
+                        <Style Selector="Button[Tag=False]">
+                            <Setter Property="BorderBrush" Value="Transparent"/>
+                            <Setter Property="FontWeight" Value="Normal"/>
+                        </Style>
+                    </Button.Styles>
+                    <Button.Tag>
+                        <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                            <Binding Path="IsRolesTabActive"/>
+                        </MultiBinding>
+                    </Button.Tag>
+                </Button>
+                
+                <Button Content="Gérer les Permissions" 
+                        Command="{Binding SwitchToPermissionsCommand}"
+                        Classes="Nav"
+                        Background="Transparent"
+                        BorderThickness="0,0,0,2">
+                     <Button.Styles>
+                        <Style Selector="Button[Tag=True]">
+                            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryColor}"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                        </Style>
+                        <Style Selector="Button[Tag=False]">
+                            <Setter Property="BorderBrush" Value="Transparent"/>
+                            <Setter Property="FontWeight" Value="Normal"/>
+                        </Style>
+                    </Button.Styles>
+                    <Button.Tag>
+                        <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                            <Binding Path="IsPermissionsTabActive"/>
+                        </MultiBinding>
+                    </Button.Tag>
+                </Button>
+            </StackPanel>
+
+            <!-- Content Area -->
+            <Panel Grid.Row="2">
+                
+                <!-- ROLES TAB -->
+                <Grid IsVisible="{Binding IsRolesTabActive}" RowDefinitions="Auto,*">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,20">
+                        <Button Content="+ Ajouter un rôle" 
+                                Command="{Binding OpenAddRoleCommand}" 
+                                Classes="Primary"/>
+                    </StackPanel>
+
+                    <Border Grid.Row="1" Classes="Card" Padding="0">
+                        <DataGrid ItemsSource="{Binding Roles}" 
+                                  AutoGenerateColumns="False" 
+                                  IsReadOnly="True"
+                                  GridLinesVisibility="Horizontal"
+                                  BorderThickness="0"
+                                  Background="Transparent"
+                                  HeadersVisibility="Column">
+                            
+                            <DataGrid.Styles>
+                                <Style Selector="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceColor}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryColor}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Padding" Value="16,12"/>
+                                    <Setter Property="SeparatorBrush" Value="Transparent"/>
+                                </Style>
+                                <Style Selector="DataGridCell">
+                                    <Setter Property="Padding" Value="16,12"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+                                </Style>
+                                <!-- Remove default pink selection -->
+                                <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+                                    <Setter Property="Fill" Value="#475569"/> <!-- Slate 600 -->
+                                </Style>
+                                <Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
+                                    <Setter Property="Fill" Value="#334155"/> <!-- Slate 700 -->
+                                </Style>
+                            </DataGrid.Styles>
+
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="80"/>
+                                <DataGridTextColumn Header="Nom du Rôle" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTemplateColumn Header="Actions" Width="120">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                                <Button Command="{Binding $parent[UserControl].((vm:RolesViewModel)DataContext).OpenEditRoleCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        ToolTip.Tip="Modifier">
+                                                    <PathIcon Data="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" 
+                                                              Foreground="{DynamicResource TextColor}"
+                                                              Width="16" Height="16"/>
+                                                </Button>
+                                                <Button Command="{Binding $parent[UserControl].((vm:RolesViewModel)DataContext).DeleteRoleCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        ToolTip.Tip="Supprimer">
+                                                    <PathIcon Data="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" 
+                                                              Foreground="{DynamicResource DangerColor}"
+                                                              Width="16" Height="16"/>
+                                                </Button>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+
+                <!-- PERMISSIONS TAB -->
+                <Grid IsVisible="{Binding IsPermissionsTabActive}" RowDefinitions="Auto,*,Auto">
+                    <!-- Role Selection -->
+                    <StackPanel Grid.Row="0" Spacing="10" Margin="0,0,0,20">
+                        <TextBlock Text="Sélectionner un poste à modifier" FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                        <ComboBox ItemsSource="{Binding Roles}" 
+                                  SelectedItem="{Binding SelectedRole}"
+                                  DisplayMemberBinding="{Binding Name}"
+                                  PlaceholderText="Sélectionner un poste"
+                                  HorizontalAlignment="Stretch"
+                                  Classes="Dark"/>
+                    </StackPanel>
+
+                    <!-- Permissions Grid -->
+                    <Grid Grid.Row="1" RowDefinitions="Auto,*" Margin="0,0,0,20">
+                        <StackPanel Grid.Row="0" Spacing="10" Margin="0,0,0,15">
+                                <TextBlock Text="Permissions" FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button Content="TOUT COCHER" 
+                                    Command="{Binding CheckAllCommand}"
+                                    Classes="Dark"
+                                    FontSize="12"
+                                    FontWeight="Bold"
+                                    Padding="12,6"
+                                    HorizontalAlignment="Left"/>
+                                <Button Content="TOUT DÉCOCHER" 
+                                    Command="{Binding UncheckAllCommand}"
+                                    Classes="Dark"
+                                    FontSize="12"
+                                    FontWeight="Bold"
+                                    Padding="12,6"
+                                    HorizontalAlignment="Left"/>
+                                </StackPanel>
+                        </StackPanel>
+
+                        <ScrollViewer Grid.Row="1">
+                            <ItemsControl ItemsSource="{Binding Permissions}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="2" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="15" Margin="0,0,25,25" 
+                                                Background="{DynamicResource SurfaceColor}"
+                                                CornerRadius="8"
+                                                BorderBrush="{DynamicResource BorderColor}"
+                                                BorderThickness="1">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <CheckBox Grid.Column="0" 
+                                                          IsChecked="{Binding IsEnabled}" 
+                                                          VerticalAlignment="Top"
+                                                          Margin="0,2,15,0"/>
+                                                <StackPanel Grid.Column="1" Spacing="6">
+                                                    <TextBlock Text="{Binding Name}" 
+                                                               FontWeight="SemiBold" 
+                                                               Foreground="{DynamicResource TextColor}"
+                                                               FontSize="14"/>
+                                                    <TextBlock Text="{Binding Description}" 
+                                                               FontSize="12" 
+                                                               Foreground="{DynamicResource TextSecondaryColor}"
+                                                               TextWrapping="Wrap"
+                                                               LineHeight="18"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- Footer Action -->
+                    <Button Grid.Row="2" 
+                            Content="METTRE À JOUR LES PERMISSIONS" 
+                            Command="{Binding SavePermissionsCommand}" 
+                            Classes="Primary"
+                            HorizontalAlignment="Left"
+                            Padding="20,10"
+                            FontWeight="Bold"
+                            IsEnabled="{Binding IsRoleSelected}"/>
+                </Grid>
+            </Panel>
+        </Grid>
+
+        <!-- Add Role Overlay -->
+        <Grid Background="#80000000" 
+              IsVisible="{Binding IsAddingRole}"
+              PointerPressed="OnOverlayPointerPressed">
+            <Border Classes="Card" 
+                    Width="400" 
+                    VerticalAlignment="Center" 
+                    HorizontalAlignment="Center"
+                    Padding="30"
+                    PointerPressed="OnFormPointerPressed">
+                <StackPanel Spacing="20">
+                    <TextBlock Text="Nouveau Rôle" 
+                               FontSize="20" 
+                               FontWeight="Bold" 
+                               Foreground="{DynamicResource TextColor}"/>
+
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Nom du rôle" FontWeight="Medium"/>
+                        <TextBox Text="{Binding NewRoleName}" Watermark="Ex: Magasinier"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                        <Button Content="Annuler" 
+                                Command="{Binding CancelAddRoleCommand}"
+                                Background="Transparent"
+                                Foreground="{DynamicResource TextSecondaryColor}"/>
+                        
+                        <Button Content="Créer" 
+                                Command="{Binding ConfirmAddRoleCommand}"
+                                Classes="Primary"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <!-- Edit Role Overlay -->
+        <Grid Background="#80000000" 
+              IsVisible="{Binding IsEditingRole}"
+              PointerPressed="OnOverlayPointerPressed">
+            <Border Classes="Card" 
+                    Width="400" 
+                    VerticalAlignment="Center" 
+                    HorizontalAlignment="Center"
+                    Padding="30"
+                    PointerPressed="OnFormPointerPressed">
+                <StackPanel Spacing="20">
+                    <TextBlock Text="Modifier le Rôle" 
+                               FontSize="20" 
+                               FontWeight="Bold" 
+                               Foreground="{DynamicResource TextColor}"/>
+
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Nom du rôle" FontWeight="Medium"/>
+                        <TextBox Text="{Binding EditRoleName}" Watermark="Ex: Magasinier"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                        <Button Content="Annuler" 
+                                Command="{Binding CancelEditRoleCommand}"
+                                Background="Transparent"
+                                Foreground="{DynamicResource TextSecondaryColor}"/>
+                        
+                        <Button Content="Enregistrer" 
+                                Command="{Binding ConfirmEditRoleCommand}"
+                                Classes="Primary"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

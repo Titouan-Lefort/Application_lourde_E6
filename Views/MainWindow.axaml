@@ -1,0 +1,171 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AvaloniaApp.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="using:AvaloniaApp.Views"
+        mc:Ignorable="d" d:DesignWidth="1024" d:DesignHeight="768"
+        x:Class="AvaloniaApp.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/montaza.png"
+        Title="AvaloniaApp"
+        Background="{DynamicResource BackgroundColor}">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Window.DataTemplates>
+        <DataTemplate DataType="{x:Type vm:UsersViewModel}">
+            <views:UsersView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+            <views:DashboardView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RolesViewModel}">
+            <views:RolesView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanyInfoViewModel}">
+            <views:CompanyInfoView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StatistiquesViewModel}">
+            <views:StatistiquesView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PersonnelViewModel}">
+            <views:PersonnelView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProfilViewModel}">
+            <views:ProfilView/>
+        </DataTemplate>
+    </Window.DataTemplates>
+
+    <Grid ColumnDefinitions="260,*">
+        
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{DynamicResource SidebarColor}">
+            <Grid RowDefinitions="Auto,*,Auto" Margin="20">
+                
+                <!-- Logo Area -->
+                <StackPanel Grid.Row="0" Spacing="10" Margin="0,0,0,40">
+                    <!-- Assuming logo needs light bg, or we can just use text if image fails -->
+                    <Image Source="/Assets/atlantis-montaza.png" 
+                           Height="40" 
+                           HorizontalAlignment="Left"/>
+                    <TextBlock Text="ATLANTIS" 
+                               Foreground="White" 
+                               FontWeight="Bold" 
+                               FontSize="20" 
+                               IsVisible="False"/> <!-- Fallback text -->
+                </StackPanel>
+
+                <!-- Navigation Links -->
+                <StackPanel Grid.Row="1" Spacing="5">
+                    <Button Content="Tableau de bord" 
+                            Command="{Binding ShowDashboardCommand}"
+                            Classes="Sidebar"/>
+                            
+                    <Button Content="Utilisateurs" 
+                            Command="{Binding ShowUsersCommand}"
+                            Classes="Sidebar"/>
+
+                    <Button Content="Rôles &amp; Permissions" 
+                            Command="{Binding ShowRolesCommand}"
+                            Classes="Sidebar"/>
+
+                    <Button Content="Statistiques" 
+                            Command="{Binding ShowStatistiquesCommand}"
+                            Classes="Sidebar"/>
+
+                    <Button Content="👥 Personnel" 
+                            Command="{Binding ShowPersonnelCommand}"
+                            Classes="Sidebar"/>
+
+                    <Button Content="Informations entreprise" 
+                            Command="{Binding ShowCompanyInfoCommand}"
+                            Classes="Sidebar"/>
+                </StackPanel>
+
+                <!-- User Profile -->
+                <Button Grid.Row="2"
+                        Command="{Binding ShowProfilCommand}"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Padding="0"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        Margin="0,20,0,0">
+                    <Button.Styles>
+                        <Style Selector="Button:pointerover">
+                            <Setter Property="Background" Value="#1F2937"/>
+                        </Style>
+                    </Button.Styles>
+                    <Border 
+                            BorderBrush="#374151" 
+                            BorderThickness="1" 
+                            CornerRadius="8" 
+                            Padding="12" 
+                            Background="#111827">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                            <Border Grid.Column="0" Width="32" Height="32" CornerRadius="16" Background="#4F46E5" Margin="0,0,12,0">
+                                <TextBlock Text="A" 
+                                           Foreground="White" 
+                                           VerticalAlignment="Center" 
+                                           HorizontalAlignment="Center" 
+                                           FontWeight="Bold"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Administrateur" Foreground="White" FontWeight="SemiBold" FontSize="14"/>
+                                <TextBlock Text="admin@atlantis.com" Foreground="#9CA3AF" FontSize="12"/>
+                            </StackPanel>
+                            
+                            <!-- Reload Button -->
+                            <Button Grid.Column="2" 
+                                    Command="{Binding ReloadApplicationCommand}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Padding="8"
+                                    Margin="0,0,5,0"
+                                    ToolTip.Tip="Recharger l'application (Recompiler)">
+                                <PathIcon Data="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" 
+                                          Foreground="{DynamicResource SuccessColor}"
+                                          Width="20" Height="20"/>
+                            </Button>
+
+                            <!-- Logout Button -->
+                            <Button Grid.Column="3" 
+                                    Command="{Binding LogoutCommand}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Padding="8"
+                                    ToolTip.Tip="Se déconnecter">
+                                <PathIcon Data="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" 
+                                          Foreground="#EF4444"
+                                          Width="20" Height="20"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Column="1" RowDefinitions="Auto,*">
+            <!-- Top Header (Optional, for breadcrumbs or search) -->
+            <Border Grid.Row="0" 
+                    Background="{DynamicResource BackgroundColor}" 
+                    BorderBrush="{DynamicResource BorderColor}" 
+                    BorderThickness="0,0,0,1" 
+                    Padding="30,20">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="Application" Foreground="{DynamicResource TextSecondaryColor}"/>
+                    <TextBlock Text="/" Foreground="{DynamicResource TextSecondaryColor}"/>
+                    <TextBlock Text="Vue actuelle" FontWeight="SemiBold" Foreground="{DynamicResource TextColor}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Content -->
+            <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" Padding="30"/>
+        </Grid>
+    </Grid>
+
+</Window>
